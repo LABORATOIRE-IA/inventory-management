@@ -6,6 +6,7 @@ export default {
     orders: 'Orders',
     finance: 'Finance',
     demandForecast: 'Demand Forecast',
+    restocking: 'Restocking',
     companyName: 'Catalyst Components',
     subtitle: 'Inventory Management System'
   },
@@ -126,6 +127,18 @@ export default {
       status: 'Status',
       expectedDelivery: 'Expected Delivery',
       actualDelivery: 'Actual Delivery'
+    },
+    submittedOrders: 'Submitted Orders',
+    noSubmittedOrders: 'No restocking orders have been submitted yet.',
+    submittedOrdersError: 'Failed to load submitted orders.',
+    leadTimeDays: '{count} days',
+    submittedTable: {
+      orderNumber: 'Order Number',
+      submittedDate: 'Submitted',
+      items: 'Items',
+      totalCost: 'Total Cost',
+      leadTime: 'Lead Time',
+      expectedDelivery: 'Expected Delivery'
     }
   },
 
@@ -186,6 +199,41 @@ export default {
       trend: 'Trend',
       period: 'Period'
     }
+  },
+
+  // Restocking
+  restocking: {
+    title: 'Restocking',
+    description: 'Set a budget and restock the demand-forecast items that fit within it',
+    budgetLabel: 'Restocking budget',
+    budgetHint: 'Items are picked by priority until the budget runs out',
+    summary: {
+      budget: 'Budget',
+      totalCost: 'Total Cost',
+      remainingBudget: 'Remaining Budget',
+      itemsCount: 'Items to Restock'
+    },
+    recommendedItems: 'Recommended Items',
+    skippedItems: 'Not within budget',
+    noItems: 'No forecast item fits within this budget. Increase the budget to see recommendations.',
+    updating: 'Updating...',
+    loadError: 'Failed to load restocking recommendations.',
+    leadTimeDays: '{count} days',
+    table: {
+      sku: 'SKU',
+      itemName: 'Item Name',
+      trend: 'Trend',
+      quantity: 'Quantity',
+      unitCost: 'Unit Cost',
+      lineTotal: 'Line Total',
+      leadTime: 'Lead Time'
+    },
+    placeOrder: 'Place Order',
+    placingOrder: 'Placing order...',
+    orderPlaced: 'Order {orderNumber} submitted.',
+    expectedDelivery: 'Expected delivery: {date}',
+    viewOrders: 'View in Orders',
+    orderError: 'Failed to place the order.'
   },
 
   // Filters

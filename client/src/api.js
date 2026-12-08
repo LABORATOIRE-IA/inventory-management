@@ -102,5 +102,25 @@ export const api = {
   async getPurchaseOrderByBacklogItem(backlogItemId) {
     const response = await axios.get(`${API_BASE_URL}/purchase-orders/${backlogItemId}`)
     return response.data
+  },
+
+  async getRestockingRecommendations(budget) {
+    const params = new URLSearchParams()
+    params.append('budget', budget)
+
+    const response = await axios.get(`${API_BASE_URL}/restocking/recommendations?${params.toString()}`)
+    return response.data
+  },
+
+  // Only the budget is sent: the server recomputes the order lines from it,
+  // so the client cannot submit lines that disagree with the server's pricing.
+  async createRestockingOrder(budget) {
+    const response = await axios.post(`${API_BASE_URL}/restocking-orders`, { budget })
+    return response.data
+  },
+
+  async getRestockingOrders() {
+    const response = await axios.get(`${API_BASE_URL}/restocking-orders`)
+    return response.data
   }
 }

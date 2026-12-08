@@ -27,6 +27,40 @@
         </div>
       </div>
 
+      <!-- Loaded and rendered independently so a failure here never hides the main orders table -->
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">{{ t('orders.submittedOrders') }} ({{ restockingOrders.length }})</h3>
+        </div>
+        <div v-if="restockingLoading" class="loading">{{ t('common.loading') }}</div>
+        <div v-else-if="restockingError" class="error" role="alert">{{ t('orders.submittedOrdersError') }}</div>
+        <p v-else-if="restockingOrders.length === 0" class="submitted-empty">{{ t('orders.noSubmittedOrders') }}</p>
+        <div v-else class="table-container">
+          <table class="submitted-table">
+            <thead>
+              <tr>
+                <th>{{ t('orders.submittedTable.orderNumber') }}</th>
+                <th>{{ t('orders.submittedTable.submittedDate') }}</th>
+                <th class="num">{{ t('orders.submittedTable.items') }}</th>
+                <th class="num">{{ t('orders.submittedTable.totalCost') }}</th>
+                <th class="num">{{ t('orders.submittedTable.leadTime') }}</th>
+                <th>{{ t('orders.submittedTable.expectedDelivery') }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="order in restockingOrders" :key="order.id">
+                <td><strong>{{ order.order_number }}</strong></td>
+                <td>{{ formatIsoDate(order.created_date, currentLocale) }}</td>
+                <td class="num">{{ t('orders.itemsCount', { count: order.items.length }) }}</td>
+                <td class="num"><strong>{{ formatCurrency(order.total_cost, currentCurrency) }}</strong></td>
+                <td class="num">{{ t('orders.leadTimeDays', { count: order.lead_time_days }) }}</td>
+                <td>{{ formatIsoDate(order.expected_delivery, currentLocale) }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
       <div class="card">
         <div class="card-header">
           <h3 class="card-title">{{ t('orders.allOrders') }} ({{ orders.length }})</h3>
@@ -83,11 +117,13 @@ import { ref, onMounted, watch, computed } from 'vue'
 import { api } from '../api'
 import { useFilters } from '../composables/useFilters'
 import { useI18n } from '../composables/useI18n'
+import { formatCurrency } from '../utils/currency'
+import { formatIsoDate } from '../utils/date'
 
 export default {
   name: 'Orders',
   setup() {
-    const { t, currentCurrency, translateProductName, translateCustomerName } = useI18n()
+    const { t, currentLocale, currentCurrency, translateProductName, translateCustomerName } = useI18n()
 
     const currencySymbol = computed(() => {
       return currentCurrency.value === 'JPY' ? '¥' : '$'
@@ -95,6 +131,9 @@ export default {
     const loading = ref(true)
     const error = ref(null)
     const orders = ref([])
+    const restockingOrders = ref([])
+    const restockingLoading = ref(true)
+    const restockingError = ref(false)
 
     // Use shared filters
     const {
@@ -121,6 +160,22 @@ export default {
         error.value = 'Failed to load orders: ' + err.message
       } finally {
         loading.value = false
+      }
+    }
+
+    // Restocking orders carry no warehouse/category/status/month fields, so the
+    // shared filters don't apply: they are loaded once on mount, not on filter change.
+    // The server already returns them newest first, so no client-side sort.
+    const loadRestockingOrders = async () => {
+      try {
+        restockingLoading.value = true
+        restockingError.value = false
+        restockingOrders.value = await api.getRestockingOrders()
+      } catch (err) {
+        restockingError.value = true
+        console.error('Failed to load restocking orders:', err)
+      } finally {
+        restockingLoading.value = false
       }
     }
 
@@ -153,13 +208,23 @@ export default {
       })
     }
 
-    onMounted(loadOrders)
+    onMounted(() => {
+      loadOrders()
+      loadRestockingOrders()
+    })
 
     return {
       t,
       loading,
       error,
       orders,
+      restockingOrders,
+      restockingLoading,
+      restockingError,
+      currentLocale,
+      currentCurrency,
+      formatCurrency,
+      formatIsoDate,
       getOrdersByStatus,
       getOrderStatusClass,
       formatDate,
@@ -201,6 +266,23 @@ export default {
 
 .col-value {
   width: 120px;
+}
+
+/* Submitted restocking orders: wide enough to stay legible, scrolls inside .table-container on narrow screens */
+.submitted-table {
+  min-width: 680px;
+}
+
+.submitted-table .num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.submitted-empty {
+  padding: 1.5rem 1rem;
+  text-align: center;
+  color: #64748b;
+  font-size: 0.938rem;
 }
 
 /* Items details styling */
