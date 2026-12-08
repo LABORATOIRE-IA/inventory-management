@@ -119,6 +119,7 @@ export default {
     avgOrderValue: 'Avg Order Value',
     onTimeDelivery: 'On-Time Delivery',
     itemsCount: '{count} items',
+    itemsCount_one: '{count} item',
     quantity: 'Qty',
     table: {
       orderNumber: 'Order Number',
@@ -139,6 +140,7 @@ export default {
     noSubmittedOrders: 'No restocking orders have been submitted yet.',
     submittedOrdersError: 'Failed to load submitted orders.',
     leadTimeDays: '{count} days',
+    leadTimeDays_one: '{count} day',
     submittedTable: {
       orderNumber: 'Order Number',
       submittedDate: 'Submitted',
@@ -195,6 +197,7 @@ export default {
     stableDemand: 'Stable Demand',
     decreasingDemand: 'Decreasing Demand',
     itemsCount: '{count} items',
+    itemsCount_one: '{count} item',
     more: 'more...',
     demandForecasts: 'Demand Forecasts',
     table: {
@@ -226,6 +229,7 @@ export default {
     updating: 'Updating...',
     loadError: 'Failed to load restocking recommendations.',
     leadTimeDays: '{count} days',
+    leadTimeDays_one: '{count} day',
     table: {
       sku: 'SKU',
       itemName: 'Item Name',

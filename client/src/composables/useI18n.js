@@ -17,7 +17,16 @@ const currentCurrency = computed(() => {
 })
 
 export function useI18n() {
+  // Plural support: when count is 1 and a `<key>_one` translation exists, use it,
+  // so "{count} items" reads "1 item". Languages without plural forms (ja)
+  // simply don't define `_one` keys and keep the base key.
   const t = (key, params = {}) => {
+    const oneKey = `${key}_one`
+    const hasOne = typeof oneKey.split('.').reduce((v, k) => v?.[k], translations[currentLocale.value]) === 'string'
+    return translateKey(params.count === 1 && hasOne ? oneKey : key, params)
+  }
+
+  const translateKey = (key, params = {}) => {
     const keys = key.split('.')
     let value = translations[currentLocale.value]
 

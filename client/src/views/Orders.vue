@@ -52,7 +52,7 @@
                 <td><strong>{{ order.order_number }}</strong></td>
                 <td>{{ formatIsoDate(order.created_date, currentLocale) }}</td>
                 <td class="num">{{ t('orders.itemsCount', { count: order.items.length }) }}</td>
-                <td class="num"><strong>{{ formatCurrency(order.total_cost, currentCurrency) }}</strong></td>
+                <td class="num"><strong>{{ formatCurrencyWithDecimals(order.total_cost, currentCurrency, 2) }}</strong></td>
                 <td class="num">{{ t('orders.leadTimeDays', { count: order.lead_time_days }) }}</td>
                 <td>{{ formatIsoDate(order.expected_delivery, currentLocale) }}</td>
               </tr>
@@ -90,7 +90,7 @@
                     <div class="items-dropdown">
                       <div v-for="(item, idx) in order.items" :key="idx" class="item-entry">
                         <span class="item-name">{{ translateProductName(item.name) }}</span>
-                        <span class="item-meta">{{ t('orders.quantity') }}: {{ item.quantity }} @ {{ currencySymbol }}{{ item.unit_price }}</span>
+                        <span class="item-meta">{{ t('orders.quantity') }}: {{ item.quantity }} @ {{ formatCurrencyWithDecimals(item.unit_price, currentCurrency, 2) }}</span>
                       </div>
                     </div>
                   </details>
@@ -102,7 +102,7 @@
                 </td>
                 <td class="col-date">{{ formatDate(order.order_date) }}</td>
                 <td class="col-date">{{ formatDate(order.expected_delivery) }}</td>
-                <td class="col-value num"><strong>{{ currencySymbol }}{{ order.total_value.toLocaleString() }}</strong></td>
+                <td class="col-value num"><strong>{{ formatCurrencyWithDecimals(order.total_value, currentCurrency, 2) }}</strong></td>
               </tr>
             </tbody>
           </table>
@@ -114,11 +114,13 @@
 </template>
 
 <script>
-import { ref, onMounted, watch, computed } from 'vue'
+import { ref, onMounted, watch } from 'vue'
 import { api } from '../api'
 import { useFilters } from '../composables/useFilters'
 import { useI18n } from '../composables/useI18n'
-import { formatCurrency } from '../utils/currency'
+// One shared formatter for every amount: a fixed locale (en-US / ja-JP) and 2 decimals,
+// instead of toLocaleString() which follows the browser locale and drops trailing zeros
+import { formatCurrencyWithDecimals } from '../utils/currency'
 import { formatIsoDate } from '../utils/date'
 
 export default {
@@ -126,9 +128,6 @@ export default {
   setup() {
     const { t, currentLocale, currentCurrency, translateProductName, translateCustomerName } = useI18n()
 
-    const currencySymbol = computed(() => {
-      return currentCurrency.value === 'JPY' ? '¥' : '$'
-    })
     const loading = ref(true)
     const error = ref(null)
     const orders = ref([])
@@ -224,12 +223,11 @@ export default {
       restockingError,
       currentLocale,
       currentCurrency,
-      formatCurrency,
+      formatCurrencyWithDecimals,
       formatIsoDate,
       getOrdersByStatus,
       getOrderStatusClass,
       formatDate,
-      currencySymbol,
       translateProductName,
       translateCustomerName
     }
