@@ -158,6 +158,9 @@ export default {
     const loadFailed = ref(false)
 
     const submitting = ref(false)
+    // Budget of the last order placed, so the same order can't be sent twice.
+    // Cleared as soon as the slider moves: a new budget is a deliberate new order.
+    const orderedBudget = ref(null)
     const submitFailed = ref(false)
     const submitErrorDetail = ref(null)
     const placedOrder = ref(null)
@@ -185,7 +188,8 @@ export default {
         recommendation.value.items.length > 0 &&
         !isStale.value &&
         !loadFailed.value &&
-        !submitting.value
+        !submitting.value &&
+        orderedBudget.value !== recommendation.value.budget
     })
 
     const formatMoney = (amount, decimals = 0) => {
@@ -220,6 +224,7 @@ export default {
     }
 
     watch(budget, (value) => {
+      orderedBudget.value = null
       submitFailed.value = false
       submitErrorDetail.value = null
       clearTimeout(debounceTimer)
@@ -239,6 +244,7 @@ export default {
         // Send the budget of the response on screen: the server rebuilds the
         // lines from it, so the order matches exactly what the user reviewed.
         placedOrder.value = await api.createRestockingOrder(recommendation.value.budget)
+        orderedBudget.value = placedOrder.value.budget
       } catch (err) {
         submitFailed.value = true
         const detail = err.response?.data?.detail
