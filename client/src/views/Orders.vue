@@ -75,7 +75,7 @@
                 <th class="col-status">{{ t('orders.table.status') }}</th>
                 <th class="col-date">{{ t('orders.table.orderDate') }}</th>
                 <th class="col-date">{{ t('orders.table.expectedDelivery') }}</th>
-                <th class="col-value">{{ t('orders.table.totalValue') }}</th>
+                <th class="col-value num">{{ t('orders.table.totalValue') }}</th>
               </tr>
             </thead>
             <tbody>
@@ -102,10 +102,11 @@
                 </td>
                 <td class="col-date">{{ formatDate(order.order_date) }}</td>
                 <td class="col-date">{{ formatDate(order.expected_delivery) }}</td>
-                <td class="col-value"><strong>{{ currencySymbol }}{{ order.total_value.toLocaleString() }}</strong></td>
+                <td class="col-value num"><strong>{{ currencySymbol }}{{ order.total_value.toLocaleString() }}</strong></td>
               </tr>
             </tbody>
           </table>
+          <div v-if="orders.length === 0" class="empty-state">{{ t('orders.description') }}</div>
         </div>
       </div>
     </div>
@@ -240,16 +241,24 @@ export default {
 /* Fixed table layout to prevent column shifting */
 .orders-table {
   table-layout: fixed;
-  width: 100%;
+  min-width: 920px;
 }
 
-/* Column widths */
-.col-order-number {
-  width: 130px;
+.col-order-number { width: 130px; }
+.col-customer { width: 180px; }
+.col-items { width: 170px; }
+.col-status { width: 130px; }
+.col-date { width: 130px; }
+.col-value { width: 120px; }
+
+th.num,
+td.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
 }
 
-.col-customer {
-  width: 180px;
+.card-title {
+  margin: 0;
 }
 
 .col-items {
@@ -279,10 +288,10 @@ export default {
 }
 
 .submitted-empty {
-  padding: 1.5rem 1rem;
+  padding: var(--space-6) var(--space-4);
   text-align: center;
-  color: #64748b;
-  font-size: 0.938rem;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
 }
 
 /* Items details styling */
@@ -292,11 +301,12 @@ export default {
 
 .items-summary {
   cursor: pointer;
-  color: #3b82f6;
-  font-weight: 500;
+  color: var(--color-accent-strong);
+  font-weight: var(--weight-medium);
   list-style: none;
   user-select: none;
   display: inline-block;
+  border-radius: var(--radius-sm);
 }
 
 .items-summary::-webkit-details-marker {
@@ -304,10 +314,10 @@ export default {
 }
 
 .items-summary::before {
-  content: '▶';
+  content: '\25B6';
   display: inline-block;
-  margin-right: 0.375rem;
-  font-size: 0.75rem;
+  margin-right: 6px;
+  font-size: var(--text-xs);
   transition: transform 0.2s;
 }
 
@@ -316,32 +326,35 @@ export default {
 }
 
 .items-summary:hover {
-  color: #2563eb;
   text-decoration: underline;
 }
 
-/* Dropdown container */
+.items-summary:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
 .items-dropdown {
   position: absolute;
   top: 100%;
   left: 0;
-  margin-top: 0.5rem;
-  background: white;
-  border: 1px solid #e2e8f0;
-  border-radius: 8px;
-  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
-  padding: 0.75rem;
+  margin-top: var(--space-2);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+  padding: var(--space-3);
   z-index: 10;
-  min-width: 300px;
+  min-width: 280px;
   max-width: 400px;
 }
 
 .item-entry {
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
-  padding: 0.5rem;
-  border-bottom: 1px solid #f1f5f9;
+  gap: var(--space-1);
+  padding: var(--space-2);
+  border-bottom: 1px solid var(--color-border);
 }
 
 .item-entry:last-child {
@@ -349,13 +362,19 @@ export default {
 }
 
 .item-name {
-  font-size: 0.875rem;
-  font-weight: 500;
-  color: #0f172a;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  color: var(--color-text);
 }
 
 .item-meta {
-  font-size: 0.813rem;
-  color: #64748b;
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+
+.empty-state {
+  padding: var(--space-8) var(--space-4);
+  text-align: center;
+  color: var(--color-text-muted);
 }
 </style>

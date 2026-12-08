@@ -73,7 +73,10 @@ npm install && npm run dev
 - Styles: `client/src/App.vue`
 
 ## Design System
-- Colors: Slate/gray (#0f172a, #64748b, #e2e8f0)
-- Status: green/blue/yellow/red
+- Colors (onepoint brand palette):
+  - Primary: Noir Carbone #0C1113 (dark backgrounds, headings), Blanc Polaire #FFFFFF (light backgrounds, text on dark), Bleu Azur #009DDF (signature accent: links, active states, key figures)
+  - Neutrals: Anthracite #233134 (body text), Gris Perle #EFEFED (alternate backgrounds, borders)
+- Status: Emeraude #009767 (success/green), Bleu Azur #009DDF (info/blue), Soleil #FCEB30 (warning/yellow), Mandarine #EB5C2E (error/red)
+- Secondary colors (Magenta #DE007E, Emeraude, Soleil, Mandarine) are for charts and status badges only, never full-width fills; max 2 per view
 - Charts: Custom SVG, CSS Grid for layouts
 - No emojis in UI

@@ -287,7 +287,7 @@ export default {
 
 <style scoped>
 .budget-card {
-  padding: 1.25rem 1.5rem;
+  padding: var(--space-5) var(--space-6);
 }
 
 .budget-heading {
@@ -295,38 +295,35 @@ export default {
   justify-content: space-between;
   align-items: baseline;
   flex-wrap: wrap;
-  gap: 0.5rem;
-  margin-bottom: 0.875rem;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
 }
 
 .budget-label {
-  color: #64748b;
-  font-size: 0.875rem;
-  font-weight: 600;
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
   text-transform: uppercase;
-  letter-spacing: 0.5px;
+  letter-spacing: 0.05em;
 }
 
 .budget-value {
-  font-size: 1.75rem;
-  font-weight: 700;
-  color: #0f172a;
-  letter-spacing: -0.025em;
+  font-size: var(--text-3xl);
+  font-weight: var(--weight-semibold);
+  color: var(--color-text);
+  letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
 }
 
 .budget-slider {
   display: block;
   width: 100%;
+  height: 36px; /* matches the 36px control height used elsewhere */
   margin: 0;
-  accent-color: #2563eb;
+  /* Chrome draws the unfilled track dark when accent-color is light; the stronger accent keeps it light grey */
+  accent-color: var(--color-accent-strong);
   cursor: pointer;
   border-radius: 999px;
-  transition: opacity 0.2s ease, box-shadow 0.2s ease;
-}
-
-.budget-slider:hover {
-  opacity: 0.9;
 }
 
 .budget-slider:focus {
@@ -334,22 +331,21 @@ export default {
 }
 
 .budget-slider:focus-visible {
-  box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.35);
+  box-shadow: var(--focus-ring);
 }
 
 .budget-scale {
   display: flex;
   justify-content: space-between;
-  margin-top: 0.375rem;
-  font-size: 0.75rem;
-  color: #94a3b8;
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
   font-variant-numeric: tabular-nums;
 }
 
 .budget-hint {
-  margin-top: 0.625rem;
-  font-size: 0.813rem;
-  color: #64748b;
+  margin-top: var(--space-3);
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
 }
 
 .results {
@@ -364,30 +360,33 @@ export default {
 .summary-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 1.25rem;
-  margin-bottom: 1.25rem;
+  gap: var(--space-4);
+  margin-bottom: var(--space-5);
 }
 
 .summary-grid .stat-value {
-  font-size: 1.875rem;
   font-variant-numeric: tabular-nums;
 }
 
 .restock-header {
   flex-wrap: wrap;
-  gap: 0.75rem;
+  gap: var(--space-3);
 }
 
 .restock-title {
   display: flex;
   align-items: baseline;
   flex-wrap: wrap;
-  gap: 0.75rem;
+  gap: var(--space-3);
+}
+
+.card-title {
+  margin: 0;
 }
 
 .updating-hint {
-  font-size: 0.813rem;
-  color: #64748b;
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
   visibility: hidden;
 }
 
@@ -396,23 +395,22 @@ export default {
 }
 
 .place-order-button {
-  padding: 0.625rem 1.25rem;
-  border: none;
-  border-radius: 8px;
-  background: #2563eb;
-  color: white;
-  font-size: 0.875rem;
-  font-weight: 600;
+  height: 36px;
+  padding: 0 var(--space-4);
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: var(--color-accent-strong); /* AA contrast with white text */
+  color: var(--color-surface);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
   font-family: inherit;
   cursor: pointer;
   white-space: nowrap;
-  transition: background 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease, opacity 0.2s ease;
+  transition: background-color 0.15s ease, opacity 0.15s ease;
 }
 
 .place-order-button:hover:not(:disabled) {
-  background: #1d4ed8;
-  transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+  background: var(--color-text);
 }
 
 .place-order-button:focus {
@@ -420,7 +418,7 @@ export default {
 }
 
 .place-order-button:focus-visible {
-  box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.35);
+  box-shadow: var(--focus-ring);
 }
 
 .place-order-button:disabled {
@@ -433,37 +431,39 @@ export default {
   justify-content: space-between;
   align-items: center;
   flex-wrap: wrap;
-  gap: 0.75rem;
-  background: #ecfdf5;
-  border: 1px solid #a7f3d0;
-  color: #065f46;
-  padding: 0.875rem 1rem;
-  border-radius: 8px;
-  margin-bottom: 1rem;
-  font-size: 0.938rem;
+  gap: var(--space-3);
+  background: var(--color-success-soft);
+  border: 1px solid var(--color-success);
+  color: var(--color-text);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  margin-bottom: var(--space-4);
+  font-size: var(--text-sm);
 }
 
 .confirmation-meta {
   display: block;
-  margin-top: 0.25rem;
-  font-size: 0.813rem;
-  color: #047857;
+  margin-top: var(--space-1);
+  font-size: var(--text-xs);
+  color: var(--color-text-body);
 }
 
 .confirmation-link {
-  color: #065f46;
-  font-weight: 600;
-  font-size: 0.875rem;
+  display: inline-flex;
+  align-items: center;
+  height: 36px;
+  padding: 0 var(--space-3);
+  color: var(--color-accent-strong);
+  font-weight: var(--weight-semibold);
+  font-size: var(--text-sm);
   text-decoration: none;
-  padding: 0.375rem 0.75rem;
-  border-radius: 6px;
-  background: rgba(255, 255, 255, 0.7);
-  transition: box-shadow 0.2s ease, background 0.2s ease;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
 }
 
 .confirmation-link:hover {
-  background: white;
-  box-shadow: 0 2px 8px rgba(6, 95, 70, 0.12);
+  border-color: var(--color-accent-strong);
 }
 
 .confirmation-link:focus {
@@ -471,14 +471,14 @@ export default {
 }
 
 .confirmation-link:focus-visible {
-  box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.4);
+  box-shadow: var(--focus-ring);
 }
 
 .empty-state {
-  padding: 2rem 1rem;
+  padding: var(--space-6) var(--space-4);
   text-align: center;
-  color: #64748b;
-  font-size: 0.938rem;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
 }
 
 /* Wide enough to stay legible; .table-container scrolls it on narrow screens */
@@ -486,7 +486,8 @@ export default {
   min-width: 760px;
 }
 
-.restock-table .num {
+th.num,
+td.num {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
@@ -497,18 +498,18 @@ export default {
 }
 
 .skipped {
-  margin-top: 1.25rem;
-  padding-top: 1rem;
-  border-top: 1px solid #e2e8f0;
+  margin-top: var(--space-5);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-border);
 }
 
 .skipped-title {
-  font-size: 0.813rem;
-  font-weight: 600;
-  color: #64748b;
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  color: var(--color-text-muted);
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  margin-bottom: 0.5rem;
+  margin-bottom: var(--space-2);
 }
 
 .skipped-list {
@@ -518,17 +519,16 @@ export default {
 .skipped-item {
   display: flex;
   justify-content: space-between;
-  gap: 1rem;
-  padding: 0.375rem 0;
-  font-size: 0.875rem;
-  color: #64748b;
+  gap: var(--space-4);
+  padding: var(--space-1) 0;
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
 }
 
 .skipped-sku {
-  margin-left: 0.5rem;
+  margin-left: var(--space-2);
   white-space: nowrap;
-  font-size: 0.75rem;
-  color: #94a3b8;
+  font-size: var(--text-xs);
 }
 
 .skipped-cost {
@@ -538,24 +538,20 @@ export default {
 
 @media (max-width: 640px) {
   .budget-card {
-    padding: 1rem;
+    padding: var(--space-4);
   }
 
   .summary-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.75rem;
+    gap: var(--space-3);
   }
 
   .summary-grid .stat-card {
-    padding: 0.875rem;
-  }
-
-  .summary-grid .stat-label {
-    font-size: 0.75rem;
+    padding: var(--space-3);
   }
 
   .summary-grid .stat-value {
-    font-size: 1.25rem;
+    font-size: var(--text-xl);
   }
 
   .place-order-button {
