@@ -33,6 +33,8 @@ const groups = computed(() => [
     items: [
       { to: '/spending', label: t('nav.finance'), paths: ['M12 2v20', 'M17 6H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6'] },
       { to: '/demand', label: t('nav.demandForecast'), paths: ['M3 17l6-6 4 4 8-8', 'M15 7h6v6'] },
+      // refresh-cw: restocking is a recurring replenishment cycle
+      { to: '/restocking', label: t('nav.restocking'), paths: ['M3 12a9 9 0 0 1 15-6.7L21 8', 'M21 3v5h-5', 'M21 12a9 9 0 0 1-15 6.7L3 16', 'M8 16H3v5'] },
       { to: '/reports', label: t('nav.reports'), paths: ['M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z', 'M14 2v6h6', 'M8 13h8', 'M8 17h5'] }
     ]
   }

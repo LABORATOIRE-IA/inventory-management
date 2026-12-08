@@ -1,7 +1,9 @@
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
-from typing import List, Optional
-from pydantic import BaseModel
+from typing import List, Literal, Optional
+from datetime import date, timedelta
+from uuid import uuid4
+from pydantic import BaseModel, Field
 from mock_data import inventory_items, orders, demand_forecasts, backlog_items, spending_summary, monthly_spending, category_spending, recent_transactions, purchase_orders
 
 app = FastAPI(title="Factory Inventory Management System")
@@ -89,6 +91,8 @@ class DemandForecast(BaseModel):
     forecasted_demand: int
     trend: str
     period: str
+    unit_cost: float
+    lead_time_days: int
 
 class BacklogItem(BaseModel):
     id: str
@@ -119,6 +123,94 @@ class CreatePurchaseOrderRequest(BaseModel):
     unit_cost: float
     expected_delivery_date: str
     notes: Optional[str] = None
+
+class CreateTaskRequest(BaseModel):
+    title: str = Field(min_length=1)
+    priority: Literal['high', 'medium', 'low']
+    dueDate: date  # camelCase to match the client payload
+
+class Task(CreateTaskRequest):
+    id: str
+    status: Literal['pending', 'completed']
+
+# ponytail: in-memory store, lost on restart like the rest of the mock data
+tasks: List[dict] = []
+
+class RestockLine(BaseModel):
+    item_sku: str
+    item_name: str
+    trend: str
+    current_demand: int
+    forecasted_demand: int
+    quantity: int
+    unit_cost: float
+    line_total: float
+    lead_time_days: int
+
+class RestockRecommendation(BaseModel):
+    budget: float
+    total_cost: float
+    remaining_budget: float
+    max_budget: float
+    items: List[RestockLine]
+    skipped: List[RestockLine]
+
+class CreateRestockOrderRequest(BaseModel):
+    budget: float = Field(gt=0)
+
+class RestockOrder(BaseModel):
+    id: str
+    order_number: str
+    created_date: date
+    status: str
+    budget: float
+    total_cost: float
+    items: List[RestockLine]
+    lead_time_days: int
+    expected_delivery: date
+
+# ponytail: in-memory like tasks, newest first
+restock_orders: List[dict] = []
+
+# Rising demand is restocked first; falling demand last
+TREND_PRIORITY = {"increasing": 0, "stable": 1, "decreasing": 2}
+
+def recommend_restock(budget: float) -> dict:
+    """Pick forecast lines to restock within the budget, by priority."""
+    lines = [{
+        "item_sku": f["item_sku"],
+        "item_name": f["item_name"],
+        "trend": f["trend"],
+        "current_demand": f["current_demand"],
+        "forecasted_demand": f["forecasted_demand"],
+        # Restock enough to cover the whole forecast period (next 30 days)
+        "quantity": f["forecasted_demand"],
+        "unit_cost": f["unit_cost"],
+        "line_total": round(f["forecasted_demand"] * f["unit_cost"], 2),
+        "lead_time_days": f["lead_time_days"],
+    } for f in demand_forecasts]
+    # Within a trend, the largest expected growth goes first; SKU keeps ties stable
+    lines.sort(key=lambda l: (TREND_PRIORITY.get(l["trend"], len(TREND_PRIORITY)),
+                              l["current_demand"] - l["forecasted_demand"], l["item_sku"]))
+
+    items, skipped, spent = [], [], 0.0
+    for line in lines:
+        # A line that doesn't fit is skipped, not a stop: a cheaper
+        # lower-priority line may still fit in what is left
+        if round(spent + line["line_total"], 2) <= budget:
+            items.append(line)
+            spent = round(spent + line["line_total"], 2)
+        else:
+            skipped.append(line)
+
+    return {
+        "budget": budget,
+        "total_cost": spent,
+        "remaining_budget": round(budget - spent, 2),
+        "max_budget": round(sum(l["line_total"] for l in lines), 2),
+        "items": items,
+        "skipped": skipped,
+    }
 
 # API endpoints
 @app.get("/")
@@ -303,6 +395,74 @@ def get_monthly_trends():
     result = list(months.values())
     result.sort(key=lambda x: x['month'])
     return result
+
+@app.get("/api/tasks", response_model=List[Task])
+def get_tasks():
+    """Get all tasks, newest first."""
+    return tasks
+
+@app.post("/api/tasks", response_model=Task, status_code=201)
+def create_task(request: CreateTaskRequest):
+    """Create a pending task."""
+    # String ids so they never collide with the client's numeric mock task ids
+    task = {"id": str(uuid4()), "status": "pending", **request.model_dump()}
+    tasks.insert(0, task)
+    return task
+
+def find_task(task_id: str) -> dict:
+    task = next((t for t in tasks if t["id"] == task_id), None)
+    if not task:
+        raise HTTPException(status_code=404, detail=f"Task {task_id} not found")
+    return task
+
+@app.patch("/api/tasks/{task_id}", response_model=Task)
+def toggle_task(task_id: str):
+    """Toggle a task between pending and completed."""
+    task = find_task(task_id)
+    task["status"] = "completed" if task["status"] == "pending" else "pending"
+    return task
+
+@app.delete("/api/tasks/{task_id}")
+def delete_task(task_id: str):
+    """Delete a task."""
+    tasks.remove(find_task(task_id))
+    return {"deleted": task_id}
+
+@app.get("/api/restocking/recommendations", response_model=RestockRecommendation)
+def get_restocking_recommendations(budget: float = Query(ge=0)):
+    """Recommend demand-forecast items to restock within a budget."""
+    return recommend_restock(budget)
+
+@app.get("/api/restocking-orders", response_model=List[RestockOrder])
+def get_restocking_orders():
+    """Get submitted restocking orders, newest first."""
+    return restock_orders
+
+@app.post("/api/restocking-orders", response_model=RestockOrder, status_code=201)
+def create_restocking_order(request: CreateRestockOrderRequest):
+    """Submit a restocking order for the budget's recommended items."""
+    # Lines are recomputed here rather than taken from the client,
+    # so the order always matches the server's prices and rules
+    recommendation = recommend_restock(request.budget)
+    if not recommendation["items"]:
+        raise HTTPException(status_code=400, detail="No item fits within this budget")
+
+    # The order arrives when its slowest item does
+    lead_time = max(line["lead_time_days"] for line in recommendation["items"])
+    created = date.today()
+    order = {
+        "id": str(uuid4()),
+        "order_number": f"RST-{len(restock_orders) + 1:04d}",
+        "created_date": created,
+        "status": "Submitted",
+        "budget": request.budget,
+        "total_cost": recommendation["total_cost"],
+        "items": recommendation["items"],
+        "lead_time_days": lead_time,
+        "expected_delivery": created + timedelta(days=lead_time),
+    }
+    restock_orders.insert(0, order)
+    return order
 
 if __name__ == "__main__":
     import uvicorn

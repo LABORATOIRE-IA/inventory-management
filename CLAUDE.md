@@ -55,6 +55,9 @@ npm install && npm run dev
 - `GET /api/demand`, `/api/backlog` - No filters
 - `GET /api/spending/*` - Summary, monthly, categories, transactions
 
+## Code Conventions
+- Always document non-obvious logic changes with comments: explain why, not what (e.g. an id format chosen to avoid collisions, an ordering the client relies on, a deliberate shortcut)
+
 ## Common Issues
 1. Use unique keys in v-for (not `index`) - use `sku`, `month`, etc.
 2. Validate dates before `.getMonth()` calls

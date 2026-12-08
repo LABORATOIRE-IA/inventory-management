@@ -24,6 +24,7 @@ const titleKeys = {
   '/orders': 'nav.orders',
   '/spending': 'nav.finance',
   '/demand': 'nav.demandForecast',
+  '/restocking': 'nav.restocking',
   '/reports': 'nav.reports'
 }
 const pageTitle = computed(() => t(titleKeys[route.path] || 'nav.companyName'))
