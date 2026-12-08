@@ -56,7 +56,10 @@ export default {
       daysDelayed: '遅延日数',
       priority: '優先度',
       unitsShort: '単位不足',
-      days: '日'
+      days: '日',
+      actions: '操作',
+      createPO: '発注書を作成',
+      viewPO: '発注書を表示'
     },
     topProducts: {
       title: '収益別トップ製品',
@@ -357,6 +360,39 @@ export default {
     english: 'English',
     japanese: '日本語',
     selectLanguage: '言語を選択'
+  },
+
+  // Purchase order modal
+  purchaseOrder: {
+    createTitle: '発注書の作成',
+    viewTitle: '発注書',
+    order: '注文',
+    shortage: '不足',
+    supplier: '仕入先名',
+    quantity: '数量',
+    unitCost: '単価 (USD)',
+    expectedDelivery: '納品予定日',
+    notes: '備考',
+    total: '合計',
+    submit: '発注書を作成',
+    submitting: '作成中...',
+    poNumber: '発注書番号',
+    status: 'ステータス',
+    createdDate: '作成日',
+    noNotes: 'なし',
+    loadFailed: '発注書の読み込みに失敗しました',
+    notFound: 'この品目の発注書は見つかりません',
+    createFailed: '発注書の作成に失敗しました',
+    alreadyExists: 'この品目には既に発注書があります。このダイアログを閉じて発注書を表示してください。',
+    errors: {
+      supplierRequired: '仕入先名は必須です',
+      supplierTooLong: '仕入先名は200文字以内で入力してください',
+      quantityInvalid: '数量は0より大きい整数で入力してください',
+      unitCostInvalid: '単価は0より大きい値で入力してください',
+      dateRequired: '納品予定日は必須です',
+      datePast: '納品予定日は過去の日付にできません',
+      notesTooLong: '備考は1000文字以内で入力してください'
+    }
   },
 
   // Common

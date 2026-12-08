@@ -104,25 +104,34 @@ class BacklogItem(BaseModel):
     days_delayed: int
     priority: str
     has_purchase_order: Optional[bool] = False
+    # The client toggles Create PO / View PO on this id, so it must survive a reload
+    purchase_order_id: Optional[str] = None
+    # Defaults for the PO form, taken from the demand forecast when the SKU has one
+    suggested_unit_cost: Optional[float] = None
+    lead_time_days: Optional[int] = None
 
 class PurchaseOrder(BaseModel):
     id: str
+    po_number: str
     backlog_item_id: str
+    item_sku: str
+    item_name: str
     supplier_name: str
     quantity: int
     unit_cost: float
-    expected_delivery_date: str
+    total_cost: float
+    expected_delivery_date: date
     status: str
-    created_date: str
+    created_date: date
     notes: Optional[str] = None
 
 class CreatePurchaseOrderRequest(BaseModel):
     backlog_item_id: str
-    supplier_name: str
-    quantity: int
-    unit_cost: float
-    expected_delivery_date: str
-    notes: Optional[str] = None
+    supplier_name: str = Field(min_length=1, max_length=200)
+    quantity: int = Field(gt=0)
+    unit_cost: float = Field(gt=0)
+    expected_delivery_date: date
+    notes: Optional[str] = Field(default=None, max_length=1000)
 
 class CreateTaskRequest(BaseModel):
     title: str = Field(min_length=1)
@@ -261,15 +270,22 @@ def get_demand_forecasts():
 @app.get("/api/backlog", response_model=List[BacklogItem])
 def get_backlog():
     """Get backlog items with purchase order status"""
-    # Add has_purchase_order flag to each backlog item
+    forecasts = {f["item_sku"]: f for f in demand_forecasts}
     result = []
     for item in backlog_items:
         item_dict = dict(item)
-        # Check if this backlog item has a purchase order
-        has_po = any(po["backlog_item_id"] == item["id"] for po in purchase_orders)
-        item_dict["has_purchase_order"] = has_po
+        po = find_purchase_order(item["id"])
+        item_dict["has_purchase_order"] = po is not None
+        item_dict["purchase_order_id"] = po["id"] if po else None
+        forecast = forecasts.get(item["item_sku"])
+        if forecast:
+            item_dict["suggested_unit_cost"] = forecast["unit_cost"]
+            item_dict["lead_time_days"] = forecast["lead_time_days"]
         result.append(item_dict)
     return result
+
+def find_purchase_order(backlog_item_id: str) -> Optional[dict]:
+    return next((po for po in purchase_orders if po["backlog_item_id"] == backlog_item_id), None)
 
 @app.get("/api/dashboard/summary")
 def get_dashboard_summary(
@@ -463,6 +479,48 @@ def create_restocking_order(request: CreateRestockOrderRequest):
     }
     restock_orders.insert(0, order)
     return order
+
+@app.post("/api/purchase-orders", response_model=PurchaseOrder, status_code=201)
+def create_purchase_order(request: CreatePurchaseOrderRequest):
+    """Create a purchase order to cover a backlog item's shortage."""
+    item = next((b for b in backlog_items if b["id"] == request.backlog_item_id), None)
+    if not item:
+        raise HTTPException(status_code=404, detail=f"Backlog item {request.backlog_item_id} not found")
+    # One PO per shortage: the dashboard shows a single Create/View PO button per row,
+    # and a second order would double the restock without the user seeing it
+    if find_purchase_order(item["id"]):
+        raise HTTPException(status_code=409, detail=f"Backlog item {item['id']} already has a purchase order")
+    created = date.today()
+    if request.expected_delivery_date < created:
+        raise HTTPException(status_code=400, detail="Expected delivery date cannot be in the past")
+
+    po = {
+        "id": str(uuid4()),
+        "po_number": f"PO-{len(purchase_orders) + 1:04d}",
+        "backlog_item_id": item["id"],
+        # SKU and name are copied from the backlog item, not trusted from the client
+        "item_sku": item["item_sku"],
+        "item_name": item["item_name"],
+        "supplier_name": request.supplier_name.strip(),
+        "quantity": request.quantity,
+        "unit_cost": request.unit_cost,
+        "total_cost": round(request.quantity * request.unit_cost, 2),
+        "expected_delivery_date": request.expected_delivery_date,
+        "status": "Pending",
+        "created_date": created,
+        "notes": request.notes,
+    }
+    purchase_orders.append(po)
+    return po
+
+@app.get("/api/purchase-orders/{backlog_item_id}", response_model=PurchaseOrder)
+def get_purchase_order_by_backlog_item(backlog_item_id: str):
+    """Get the purchase order placed for a backlog item."""
+    # Keyed by backlog item rather than PO id: the client only knows the shortage row
+    po = find_purchase_order(backlog_item_id)
+    if not po:
+        raise HTTPException(status_code=404, detail=f"Purchase order for backlog item {backlog_item_id} not found")
+    return po
 
 if __name__ == "__main__":
     import uvicorn
