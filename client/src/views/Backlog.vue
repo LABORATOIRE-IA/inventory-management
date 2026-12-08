@@ -31,10 +31,8 @@
         <div class="card-header">
           <h3 class="card-title">Backlog Items</h3>
         </div>
-        <div v-if="backlogItems.length === 0" style="padding: 3rem; text-align: center;">
-          <p style="font-size: 1.125rem; color: #10b981; font-weight: 600;">
-            ✓ No backlog items - all orders can be fulfilled!
-          </p>
+        <div v-if="backlogItems.length === 0" class="empty-state">
+          <p class="empty-text">No backlog items - all orders can be fulfilled.</p>
         </div>
         <div v-else class="table-container">
           <table>
@@ -43,10 +41,10 @@
                 <th>Order ID</th>
                 <th>SKU</th>
                 <th>Item Name</th>
-                <th>Quantity Needed</th>
-                <th>Quantity Available</th>
-                <th>Shortage</th>
-                <th>Days Delayed</th>
+                <th class="num">Quantity Needed</th>
+                <th class="num">Quantity Available</th>
+                <th class="num">Shortage</th>
+                <th class="num">Days Delayed</th>
                 <th>Priority</th>
               </tr>
             </thead>
@@ -55,15 +53,15 @@
                 <td><strong>{{ item.order_id }}</strong></td>
                 <td><strong>{{ item.item_sku }}</strong></td>
                 <td>{{ item.item_name }}</td>
-                <td>{{ item.quantity_needed }}</td>
-                <td>{{ item.quantity_available }}</td>
-                <td>
+                <td class="num">{{ item.quantity_needed }}</td>
+                <td class="num">{{ item.quantity_available }}</td>
+                <td class="num">
                   <span class="badge danger">
                     {{ item.quantity_needed - item.quantity_available }} units short
                   </span>
                 </td>
-                <td>
-                  <span :style="{ color: item.days_delayed > 7 ? '#ef4444' : '#f59e0b' }">
+                <td class="num">
+                  <span :class="['days-delayed', item.days_delayed > 7 ? 'is-late' : 'is-warn']">
                     {{ item.days_delayed }} days
                   </span>
                 </td>
@@ -150,3 +148,14 @@ export default {
   }
 }
 </script>
+
+<style scoped>
+.backlog { min-width: 0; }
+.card { border-radius: var(--radius-lg); }
+th.num, td.num { text-align: right; font-variant-numeric: tabular-nums; }
+.days-delayed { font-weight: var(--weight-semibold); }
+.days-delayed.is-late { color: var(--color-danger-text); }
+.days-delayed.is-warn { color: var(--color-warning-text); }
+.empty-state { padding: var(--space-8); text-align: center; }
+.empty-text { font-size: var(--text-sm); color: var(--color-text-muted); }
+</style>
